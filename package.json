@@ -1,0 +1,55 @@
+{
+  "name": "bb-plugin-daily-usage",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "bb": ">=0.47",
+    "bbPluginSdk": ">=0.6.132"
+  },
+  "bb": {
+    "name": "Daily Usage",
+    "description": "See when your agents worked and when you sent messages across 14 days of BB activity.",
+    "branding": {
+      "icon": "ChartColumn"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx",
+    "skills": [
+      "skills"
+    ]
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.132",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.0"
+  },
+  "private": true,
+  "description": "See when your agents worked and when you sent messages across 14 days of BB activity.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "build": "bb plugin build"
+  },
+  "keywords": [
+    "bb-plugin",
+    "time-tracking",
+    "concurrency",
+    "activity",
+    "analytics",
+    "messages"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maddness/bb-plugin-daily-usage.git"
+  },
+  "bbMarketplace": {
+    "category": "tasks-and-workflows",
+    "screenshots": [
+      "./screenshots/activity.jpg"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+# Daily Usage
+
+Daily Usage adds an hourly activity calendar to the BB sidebar. Today comes first, followed by the previous 13 days. The calendar uses Moscow time (UTC+3) and its interface is in Russian.
+
+## Reading the chart
+
+Blue bands show simultaneous agent runs. The fourth band darkens as more agents join. Dots show your messages. Select an hour for its active duration, peak concurrency and message count. Daily Usage reads the available history of regular, archived and hidden BB threads, including nested turns when the provider records their boundaries. Pauses for provider input are excluded. The summary counts overlapping work once.
+
+The visible page refreshes every 30 seconds and at midnight. The BB server computes the chart. The browser receives aggregate counts and time intervals.
+
+## Installation
+
+Install **Daily Usage** from BB Community, or install the tagged Git release from the terminal.
+
+```sh
+bb plugin install git:https://github.com/maddness/bb-plugin-daily-usage.git@v0.1.0
+```
+
+Open Daily Usage from the sidebar. If an integration sends jobs as a user, enter its envelope names in the plugin's automation marker setting. Each name matches a standalone first line such as `[nightly-job:2026-03-19:batch-42]`. Matching messages are excluded from message counts. The work itself still appears on the timeline.
+
+## Development
+
+```sh
+npm ci --include=dev
+npm run typecheck
+npm test
+bb plugin build
+```
+
+The marketplace screenshot uses demonstration data.

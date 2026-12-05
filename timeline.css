@@ -1,0 +1,148 @@
+.du-page {
+  --du-text: var(--ink);
+  --du-muted: var(--muted-foreground);
+  --du-surface: var(--canvas);
+  --du-line: color-mix(in srgb, var(--ink) 12%, var(--canvas));
+  --du-grid: color-mix(in srgb, var(--ink) 7%, transparent);
+  --du-major: color-mix(in srgb, var(--ink) 14%, transparent);
+  --du-blue: #5097e4;
+  --du-blue-max: #103b93;
+  --du-accent: #1c62a9;
+  --du-today: color-mix(in srgb, #7db8f1 14%, var(--canvas));
+  --du-label: 85px;
+  --du-mono: var(--font-mono, ui-monospace, monospace);
+  box-sizing: border-box;
+  overflow: auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  background: var(--du-surface);
+  color: var(--du-text);
+  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.dark .du-page {
+  --du-blue: #649cdb;
+  --du-blue-max: #1468ff;
+  --du-accent: #97c5ff;
+  --du-today: color-mix(in srgb, #91bff7 12%, var(--canvas));
+}
+.du-page *, .du-page *::before, .du-page *::after { box-sizing: border-box; }
+.du-content { margin: 0 auto; max-width: 1430px; padding: clamp(18px, 3cqw, 42px) clamp(14px, 3.5cqw, 48px) 20px; }
+.du-heading, .du-chart-head, .du-chart-foot, .du-legend, .du-legend span, .du-zone { display: flex; align-items: center; }
+.du-heading { justify-content: space-between; gap: 12px; }
+.du-heading h1 { margin: 0; font-size: clamp(22px, 3.1cqw, 34px); font-weight: 640; letter-spacing: -.038em; line-height: 1.14; }
+.du-heading p, .du-loading { color: var(--du-muted); font-size: 13px; margin: 6px 0 0; }
+.du-zone { gap: 7px; color: var(--du-text); font-size: 12px; white-space: nowrap; }
+.du-zone span { color: var(--du-muted); font: 10px var(--du-mono); }
+.du-summary { display: flex; margin: clamp(18px, 2.5cqw, 32px) 0; gap: 0; }
+.du-summary > div { padding: 0 clamp(16px, 3.8cqw, 54px); border-left: 1px solid var(--du-line); }
+.du-summary > div:first-child { padding-left: 0; border-left: 0; }
+.du-summary dt { color: var(--du-muted); font-size: 12px; line-height: 1.3; }
+.du-summary dd { margin: 5px 0 0; color: var(--du-text); font-size: clamp(20px, 2.5cqw, 30px); letter-spacing: -.04em; font-weight: 610; line-height: 1.15; white-space: nowrap; }
+.du-summary small { color: var(--du-muted); font-size: .56em; font-weight: 460; letter-spacing: -.01em; }
+.du-calendar { border: 1px solid var(--du-line); border-radius: 12px; background: var(--du-surface); }
+.du-chart-head { justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; padding: 13px 15px; }
+.du-chart-head h2 { font-size: 15px; line-height: 1.3; letter-spacing: -.02em; margin: 0; font-weight: 620; }
+.du-legend { gap: 16px; }
+.du-legend span { gap: 6px; color: var(--du-muted); font-size: 11px; white-space: nowrap; }
+.du-key-work { width: 15px; height: 4px; background: var(--du-blue); border-radius: 2px; }
+.du-dot, .du-marks i { width: 3.5px; height: 3.5px; display: inline-block; flex: none; background: var(--du-text); border-radius: 50%; }
+.du-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.du-chart { min-width: 665px; border-top: 1px solid var(--du-line); }
+.du-row { display: grid; grid-template-columns: var(--du-label) minmax(0, 1fr); padding-right: 14px; }
+.du-day {
+  position: sticky; left: 0; z-index: 3; align-self: stretch; display: flex; flex-direction: column;
+  justify-content: center; padding-left: 14px; background: var(--du-surface);
+}
+.du-axis { color: var(--du-muted); height: 26px; background: color-mix(in srgb, var(--ink) 2%, var(--canvas)); }
+.du-axis .du-day { background: inherit; font-size: 10px; }
+.du-scale { position: relative; font: 9px var(--du-mono); align-self: center; height: 12px; }
+.du-scale span { position: absolute; transform: translateX(-50%); top: 0; opacity: .8; }
+.du-scale span:first-child { transform: none; }
+.du-scale .du-major, .du-scale .du-end { opacity: 1; }
+.du-scale .du-end { right: 0; transform: none; }
+.du-data { height: 35px; border-top: 1px solid var(--du-line); }
+.du-data .du-day strong { font-size: 12px; line-height: 15px; font-weight: 550; }
+.du-data .du-day small { font-size: 10px; line-height: 12px; color: var(--du-muted); }
+.du-today, .du-today .du-day { background: var(--du-today); }
+.du-today .du-day { box-shadow: inset 3px 0 var(--du-blue); }
+.du-today .du-day strong { color: var(--du-accent); font-weight: 650; }
+.du-track { position: relative; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); border-right: 1px solid var(--du-major); isolation: isolate; }
+.du-cell { min-width: 0; border-left: 1px solid var(--du-grid); }
+.du-cell:nth-last-child(3n) { border-left-color: var(--du-major); }
+.du-cell[aria-selected="true"] { background: color-mix(in srgb, var(--du-blue) 11%, transparent); }
+.du-hour { position: relative; display: flex; justify-content: center; align-items: flex-end; color: var(--du-text); background: transparent; border: 0; border-radius: 0; padding: 0 0 4px; margin: 0; width: 100%; height: 100%; cursor: crosshair; }
+.du-hour:focus-visible { outline: 1.5px solid var(--du-accent); outline-offset: -2px; }
+.du-bands { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.du-band { position: absolute; display: block; min-width: 1px; height: 3px; border-radius: 1px; background: var(--du-blue); }
+.du-now { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--du-accent); pointer-events: none; opacity: .8; }
+.du-marks { pointer-events: none; display: inline-flex; height: 8px; align-items: center; justify-content: center; gap: 1.5px; line-height: 1; }
+.du-marks b { font: 9px var(--du-mono); }
+.du-chart-foot { border-top: 1px solid var(--du-line); min-height: 34px; padding: 8px 15px; gap: 8px; font-size: 11px; color: var(--du-muted); line-height: 1.35; }
+.du-layer-key { display: inline-flex; flex-direction: column; flex: none; width: 14px; gap: 1px; }
+.du-layer-key i { background: var(--du-blue); height: 2px; border-radius: 1px; }
+.du-layer-key i:last-child { background: var(--du-blue-max); }
+.du-updated { margin-top: 9px; text-align: right; font-size: 10px; color: var(--du-muted); }
+.du-notice { margin: 12px 0; font-size: 13px; color: var(--du-text); }
+.du-notice button { color: var(--du-accent); background: none; border: none; cursor: pointer; text-decoration: underline; }
+.du-loading { margin-top: 24px; }
+.du-tip {
+  z-index: 20; position: fixed; width: 202px; box-sizing: border-box; pointer-events: none;
+  padding: 11px 13px; border-radius: 9px; border: 1px solid var(--du-line);
+  background: var(--du-surface); color: var(--du-text); box-shadow: 0 4px 18px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.du-tip-date, .du-future-note { color: var(--du-muted); font-size: 11px; }
+.du-tip strong { display: block; font-size: 16px; letter-spacing: -.025em; font-weight: 600; margin: 1px 0 6px; }
+.du-tip dl, .du-tip dd { margin: 0; }
+.du-tip dl > div { display: flex; justify-content: space-between; line-height: 1.55; gap: 12px; font-size: 11px; }
+.du-tip dt { color: var(--du-muted); }
+.du-tip dd { font-weight: 550; }
+
+@container (max-width: 820px) {
+  .du-scale span:not(.du-major):not(.du-end) { visibility: hidden; }
+  .du-page .du-data { height: 34px; }
+}
+@container (max-width: 560px) {
+  .du-content { padding: 16px 10px; }
+  .du-zone span { display: none; }
+  .du-summary { justify-content: space-between; margin: 18px 0; }
+  .du-summary > div { padding: 0 8px; }
+  .du-summary > div:first-child { padding-left: 0; }
+  .du-summary > div:last-child { padding-right: 0; }
+  .du-summary dt { font-size: 10px; }
+  .du-summary dd { font-size: 18px; }
+  .du-chart-head { padding: 10px 12px; }
+  .du-legend { gap: 9px; }
+  .du-legend span { font-size: 10px; }
+  .du-chart { --du-label: 66px; }
+  .du-day { padding-left: 9px; }
+  .du-chart-foot { padding-left: 10px; }
+}
+
+.du-bands { --du-band-top: 5px; --du-band-step: 4px; }
+@media (max-height: 740px) {
+  @container (min-width: 700px) {
+    .du-content { padding-top: 14px; padding-bottom: 6px; }
+    .du-heading h1 { font-size: 24px; }
+    .du-heading p { font-size: 11px; margin-top: 3px; }
+    .du-summary { margin: 11px 0 13px; }
+    .du-summary > div { display: flex; align-items: baseline; gap: 7px; padding: 0 15px; }
+    .du-summary > div:first-child { padding-left: 0; }
+    .du-summary dt { font-size: 11px; }
+    .du-summary dd { margin: 0; font-size: 18px; }
+    .du-chart-head { padding-top: 7px; padding-bottom: 7px; }
+    .du-axis { height: 22px; }
+    .du-page .du-data { height: clamp(24px, 4.25vh, 30px); }
+    .du-data .du-day strong { font-size: 11px; line-height: 12px; }
+    .du-data .du-day small { font-size: 9px; line-height: 10px; }
+    .du-bands { --du-band-top: 2px; --du-band-step: 3px; }
+    .du-band { height: 2px; }
+    .du-hour { padding-bottom: 2px; }
+    .du-chart-foot { min-height: 25px; padding-top: 5px; padding-bottom: 5px; }
+    .du-updated { margin-top: 4px; }
+  }
+}
