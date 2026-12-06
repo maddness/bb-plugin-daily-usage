@@ -9,7 +9,8 @@
   --du-blue-max: #103b93;
   --du-accent: #1c62a9;
   --du-today: color-mix(in srgb, #7db8f1 14%, var(--canvas));
-  --du-label: 85px;
+  --du-weekend: color-mix(in srgb, #f8d76c 24%, var(--canvas));
+  --du-label: 142px;
   --du-mono: var(--font-mono, ui-monospace, monospace);
   box-sizing: border-box;
   overflow: auto;
@@ -29,6 +30,7 @@
   --du-blue-max: #1468ff;
   --du-accent: #97c5ff;
   --du-today: color-mix(in srgb, #91bff7 12%, var(--canvas));
+  --du-weekend: color-mix(in srgb, #efd787 19%, var(--canvas));
 }
 .du-page *, .du-page *::before, .du-page *::after { box-sizing: border-box; }
 .du-content { margin: 0 auto; max-width: 1430px; padding: clamp(18px, 3cqw, 42px) clamp(14px, 3.5cqw, 48px) 20px; }
@@ -52,12 +54,14 @@
 .du-key-work { width: 15px; height: 4px; background: var(--du-blue); border-radius: 2px; }
 .du-dot, .du-marks i { width: 3.5px; height: 3.5px; display: inline-block; flex: none; background: var(--du-text); border-radius: 50%; }
 .du-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-.du-chart { min-width: 665px; border-top: 1px solid var(--du-line); }
+.du-chart { min-width: 722px; border-top: 1px solid var(--du-line); }
 .du-row { display: grid; grid-template-columns: var(--du-label) minmax(0, 1fr); padding-right: 14px; }
 .du-day {
   position: sticky; left: 0; z-index: 3; align-self: stretch; display: flex; flex-direction: column;
-  justify-content: center; padding-left: 14px; background: var(--du-surface);
+  justify-content: center; padding-inline: 14px 6px; background: var(--du-surface);
 }
+.du-day-date, .du-day-totals { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.du-day-totals { justify-content: space-between; }
 .du-axis { color: var(--du-muted); height: 26px; background: color-mix(in srgb, var(--ink) 2%, var(--canvas)); }
 .du-axis .du-day { background: inherit; font-size: 10px; }
 .du-scale { position: relative; font: 9px var(--du-mono); align-self: center; height: 12px; }
@@ -68,9 +72,8 @@
 .du-data { height: 35px; border-top: 1px solid var(--du-line); }
 .du-data .du-day strong { font-size: 12px; line-height: 15px; font-weight: 550; }
 .du-data .du-day small { font-size: 10px; line-height: 12px; color: var(--du-muted); }
-.du-today, .du-today .du-day { background: var(--du-today); }
-.du-today .du-day { box-shadow: inset 3px 0 var(--du-blue); }
-.du-today .du-day strong { color: var(--du-accent); font-weight: 650; }
+.du-today { background: var(--du-today); }
+.du-day.du-weekend { background: var(--du-weekend); }
 .du-track { position: relative; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); border-right: 1px solid var(--du-major); isolation: isolate; }
 .du-cell { min-width: 0; border-left: 1px solid var(--du-grid); }
 .du-cell:nth-last-child(3n) { border-left-color: var(--du-major); }
@@ -116,9 +119,9 @@
   .du-summary dt { font-size: 10px; }
   .du-summary dd { font-size: 18px; }
   .du-chart-head { padding: 10px 12px; }
-  .du-legend { gap: 9px; }
+  .du-legend { flex-wrap: wrap; gap: 5px 9px; }
   .du-legend span { font-size: 10px; }
-  .du-chart { --du-label: 66px; }
+  .du-chart { --du-label: 132px; }
   .du-day { padding-left: 9px; }
   .du-chart-foot { padding-left: 10px; }
 }

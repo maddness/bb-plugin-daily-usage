@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-daily-usage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "bb": ">=0.47",
@@ -8,7 +8,7 @@
   },
   "bb": {
     "name": "Daily Usage",
-    "description": "See when your agents worked and when you sent messages across 14 days of BB activity.",
+    "description": "See agent activity, your messages, and daily shares of the weekly quota across 14 days.",
     "branding": {
       "icon": "ChartColumn"
     },
@@ -28,7 +28,7 @@
     "typescript": "^5.7.0"
   },
   "private": true,
-  "description": "See when your agents worked and when you sent messages across 14 days of BB activity.",
+  "description": "See agent activity, your messages, and daily shares of the weekly quota across 14 days.",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",

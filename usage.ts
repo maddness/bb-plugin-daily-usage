@@ -1,7 +1,7 @@
 export const HOUR = 60 * 60 * 1000;
 export const DAY = 24 * HOUR;
 export const DAYS = 14;
-const MOSCOW_OFFSET = 3 * HOUR;
+export const MOSCOW_OFFSET = 3 * HOUR;
 
 export function moscowMidnight(time: number): number {
   return Math.floor((time + MOSCOW_OFFSET) / DAY) * DAY - MOSCOW_OFFSET;
@@ -106,6 +106,8 @@ export interface HourUsage {
 }
 export interface DayUsage {
   start: number;
+  agentMs: number;
+  weeklyUsagePercent: number | null;
   spans: { from: number; to: number; count: number }[];
   hours: HourUsage[];
 }
@@ -115,10 +117,15 @@ export interface UsageReport {
   days: DayUsage[];
 }
 
-export function buildReport(threads: Iterable<ThreadUsage>, now: number, missingThreads = 0): UsageReport {
+export function buildReport(
+  threads: Iterable<ThreadUsage>, now: number, missingThreads = 0,
+  weeklyUsage: ReadonlyMap<number, number> = new Map(),
+): UsageReport {
   const first = moscowMidnight(now) - (DAYS - 1) * DAY;
   const days: DayUsage[] = Array.from({ length: DAYS }, (_, i) => ({
     start: first + i * DAY,
+    agentMs: 0,
+    weeklyUsagePercent: weeklyUsage.get(first + i * DAY) ?? null,
     spans: [],
     hours: Array.from({ length: 24 }, () => ({ activeMs: 0, peak: 0, messages: 0 })),
   }));
@@ -147,6 +154,7 @@ export function buildReport(threads: Iterable<ThreadUsage>, now: number, missing
       const day = days[Math.floor((previous - first) / DAY)];
       const end = Math.min(at, day.start + DAY);
       day.spans.push({ from: previous - day.start, to: end - day.start, count: concurrency });
+      day.agentMs += concurrency * (end - previous);
       while (previous < end) {
         const hour = Math.floor((previous - day.start) / HOUR);
         const next = Math.min(end, day.start + (hour + 1) * HOUR);

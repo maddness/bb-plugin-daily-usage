@@ -2,20 +2,28 @@ import { defineRpcContract, type BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 import { createHistoryReader } from "./history.ts";
 import { buildReport, DAY, DAYS, moscowMidnight, type UsageReport } from "./usage.ts";
+import { createWeeklyUsageReader } from "./weekly-usage.ts";
 
 const hour = z.object({ activeMs: z.number(), peak: z.number(), messages: z.number() });
 const span = z.object({ from: z.number(), to: z.number(), count: z.number() });
+const day = z.object({
+  start: z.number(), agentMs: z.number(), weeklyUsagePercent: z.number().nullable(),
+  spans: z.array(span), hours: z.array(hour).length(24),
+});
 export const rpcContract = defineRpcContract({
   report: {
     input: z.null(),
     output: z.object({
       asOf: z.number(), missingThreads: z.number(),
-      days: z.array(z.object({ start: z.number(), spans: z.array(span), hours: z.array(hour).length(24) })).length(DAYS),
+      days: z.array(day).length(DAYS),
     }),
   },
 });
 
-function createReportSource(bb: BbPluginApi, signal: AbortSignal, markerList: string) {
+function createReportSource(
+  bb: BbPluginApi, signal: AbortSignal, markerList: string,
+  readWeeklyUsage: ReturnType<typeof createWeeklyUsageReader>,
+) {
   const markers = new Set(markerList.split(/[,\s]+/).filter(Boolean));
   const reader = createHistoryReader(bb.sdk.threads, signal, markers);
   let snapshot: UsageReport | undefined;
@@ -27,8 +35,11 @@ function createReportSource(bb: BbPluginApi, signal: AbortSignal, markerList: st
       const midnight = moscowMidnight(now);
       if (snapshot && snapshot.days[0].start === midnight && now - snapshot.asOf < 8_000) return snapshot;
       if (loading) return loading;
-      loading = reader.read(midnight - (DAYS - 1) * DAY).then(({ histories, missingThreads }) => {
-        snapshot = buildReport(histories, Date.now(), missingThreads);
+      const first = midnight - (DAYS - 1) * DAY;
+      loading = reader.read(first).then(async ({ histories, missingThreads }) => {
+        const sessions = new Set(histories.flatMap(history => history.codexSessions));
+        const weeklyUsage = await readWeeklyUsage(sessions, first);
+        snapshot = buildReport(histories, Date.now(), missingThreads, weeklyUsage);
         return snapshot;
       }).finally(() => { loading = undefined; });
       return loading;
@@ -46,8 +57,11 @@ export default async function plugin(bb: BbPluginApi) {
     },
   });
   const initial = await settings.get();
-  let source = createReportSource(bb, lifetime.signal, initial.automationMarkers);
-  settings.onChange(next => { source = createReportSource(bb, lifetime.signal, next.automationMarkers); });
+  const readWeeklyUsage = createWeeklyUsageReader(bb, lifetime.signal);
+  let source = createReportSource(bb, lifetime.signal, initial.automationMarkers, readWeeklyUsage);
+  settings.onChange(next => {
+    source = createReportSource(bb, lifetime.signal, next.automationMarkers, readWeeklyUsage);
+  });
   bb.events.on("experimental_thread.events", ({ thread }) => source.invalidate(thread.id));
   bb.events.on("thread.deleted", ({ thread }) => source.invalidate(thread.id));
   bb.rpc.register(rpcContract, { report: () => source.load() }, { experimental_discoverable: true });

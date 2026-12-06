@@ -17,13 +17,16 @@ test("14 Moscow days roll at midnight; starts before the window, midnight, futur
   const r = buildReport([{
     intervals: [{ start: cutoff - minute, end: cutoff + minute }, { start: midnight - minute, end: null }],
     messages: [cutoff - 1, cutoff, midnight - 1, midnight, now, now + 1].map(at => ({ at, count: 1 })),
-  }], now);
+  }], now, 0, new Map([[midnight, 0], [midnight - DAY, 12.5]]));
   assert.equal(r.days.length, DAYS);
   assert.ok(r.days.every((d,i) => d.start === midnight - i * DAY && d.hours.length === 24));
   assert.deepEqual(r.days[0].hours[0], { activeMs: 30 * minute, peak: 1, messages: 2 });
   assert.deepEqual(r.days[1].hours[23], { activeMs: minute, peak: 1, messages: 1 });
   assert.deepEqual(r.days[13].hours[0], { activeMs: minute, peak: 1, messages: 1 });
   assert.equal(r.days[0].spans[0].to, now - midnight);
+  assert.equal(r.days[0].agentMs, 30 * minute);
+  assert.equal(r.days[1].agentMs, minute);
+  assert.deepEqual(r.days.slice(0, 3).map(day => day.weeklyUsagePercent), [0, 12.5, null]);
   assert.ok(r.days[0].hours.slice(1).every(h => h.activeMs + h.peak + h.messages === 0));
   assert.deepEqual(r.days[2].spans, []);
 });
@@ -33,6 +36,7 @@ test("six concurrent workers, a handoff at the same instant, and a real idle gap
   const intervals = [0, 1, 2, 3, 4, 5].map(i => ({ start: at(i), end: at(10) }));
   intervals.push({ start: at(10), end: at(12) }, { start: at(20), end: at(65) });
   const d = buildReport([{ intervals, messages: [] }], at(90)).days[0];
+  assert.equal(d.agentMs, 92 * minute);
   assert.deepEqual(d.hours[0], { activeMs: 52 * minute, peak: 6, messages: 0 });
   assert.deepEqual(d.hours[1], { activeMs: 5 * minute, peak: 1, messages: 0 });
   assert.deepEqual(d.spans.filter(s => s.count === 6), [{ from: 5 * minute, to: 10 * minute, count: 6 }]);

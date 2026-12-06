@@ -2,17 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { definePluginApp, useRpc } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./server";
-import { DAY, HOUR, moscowMidnight, type DayUsage, type HourUsage, type UsageReport } from "./usage";
+import { DAY, HOUR, MOSCOW_OFFSET, moscowMidnight, type DayUsage, type HourUsage, type UsageReport } from "./usage";
 import "./timeline.css";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const ZONE = "Europe/Moscow";
 const date = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short", timeZone: ZONE });
 const fullDate = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: ZONE });
-const week = new Intl.DateTimeFormat("ru-RU", { weekday: "short", timeZone: ZONE });
+const week = new Intl.DateTimeFormat("ru-RU", { weekday: "long", timeZone: ZONE });
+const weekdays = ["Вс", "Пон", "ВТ", "Ср", "Чт", "Пт", "Сб"];
 const time = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: ZONE });
 const range = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: ZONE });
 const integer = new Intl.NumberFormat("ru-RU");
+const decimal = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
 const hourLabel = (index: number) => String(index).padStart(2, "0");
 
 function duration(ms: number) {
@@ -22,6 +24,26 @@ function duration(ms: number) {
   const m = minutes % 60;
   if (!h) return m + " мин";
   return m ? h + " ч " + m + " мин" : h + " ч";
+}
+
+function DayLabel({ day }: { day: DayUsage }) {
+  const { start, agentMs, weeklyUsagePercent } = day;
+  const weekday = new Date(start + MOSCOW_OFFSET).getUTCDay();
+  const weekend = weekday === 0 || weekday === 6;
+  const quota = weeklyUsagePercent === null ? "—" : weeklyUsagePercent > 0 && weeklyUsagePercent < 0.1
+    ? "<0,1%" : "≈" + decimal.format(weeklyUsagePercent) + "%";
+  return <div className={weekend ? "du-day du-weekend" : "du-day"} role="rowheader">
+    <div className="du-day-date">
+      <strong>{date.format(start)}</strong>
+      <small title={week.format(start)}>{weekdays[weekday]}</small>
+    </div>
+    <small className="du-day-totals">
+      <span title="Сумма времени работы всех агентов за день">{duration(agentMs)}</span>
+      <span title={weeklyUsagePercent === null
+        ? "Нет данных о недельной квоте Codex за этот день"
+        : "Оценка расхода недельной квоты Codex за день"}>{quota}</span>
+    </small>
+  </div>;
 }
 
 function useReport() {
@@ -195,6 +217,7 @@ function Calendar({ report }: { report: UsageReport }) {
       <div className="du-legend">
         <span><i className="du-key-work" />Работа агентов</span>
         <span><i className="du-dot" />Ваши сообщения</span>
+        <span>% недельной квоты</span>
       </div>
     </div>
     <div className="du-scroll">
@@ -208,10 +231,7 @@ function Calendar({ report }: { report: UsageReport }) {
           </div>
         </div>
         {report.days.map((day, i) => <div key={day.start} className={"du-row du-data" + (i === 0 ? " du-today" : "")} role="row">
-          <div className="du-day" role="rowheader">
-            <strong>{i === 0 ? "Сегодня" : date.format(day.start)}</strong>
-            <small>{i === 0 ? date.format(day.start) + ", " : ""}{week.format(day.start)}</small>
-          </div>
+          <DayLabel day={day} />
           <div className="du-track" role="presentation">
             {i === 0 && <div className="du-now" aria-hidden="true" style={{ left: percentNow + "%" }} />}
             <Bands day={day} />

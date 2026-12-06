@@ -4,8 +4,10 @@ import { readTurns, type ActivityEvent, type ThreadUsage } from "./usage.ts";
 type Threads = BbPluginApi["sdk"]["threads"];
 type Thread = Awaited<ReturnType<Threads["list"]>>[number];
 type Event = Awaited<ReturnType<Threads["events"]["list"]>>[number];
+type ThreadHistory = ThreadUsage & { codexSessions: string[] };
 
 const types = [
+  "thread/identity",
   "turn/started", "turn/completed", "turn/mainRun/updated", "system/thread/interrupted",
   "client/turn/requested", "system/interaction/lifecycle", "system/permissionGrant/lifecycle",
   "system/userQuestion/lifecycle",
@@ -62,8 +64,9 @@ export function activityEvent(row: Event, ignored: ReadonlySet<string> = noMarke
 
 async function getHistory(
   api: Threads, thread: Thread, cutoff: number, ignored: ReadonlySet<string>, signal: AbortSignal,
-): Promise<ThreadUsage> {
+): Promise<ThreadHistory> {
   const events: ActivityEvent[] = [];
+  const codexSessions = new Set<string>();
   let afterSeq = 0;
   let limit = 100;
   for (;;) {
@@ -80,6 +83,9 @@ async function getHistory(
     for (const row of rows) {
       // BB copies the parent's events with their original timestamps on fork.
       if (thread.originKind === "fork" && row.createdAt < thread.createdAt) continue;
+      if (thread.providerId === "codex" && row.type === "thread/identity") {
+        codexSessions.add(row.data.providerThreadId);
+      }
       const event = activityEvent(row, ignored);
       if (event) events.push(event);
     }
@@ -87,11 +93,14 @@ async function getHistory(
     afterSeq = rows[rows.length - 1].seq;
   }
   const running = thread.status === "active" || thread.status === "stopping";
-  return readTurns(events, { root: running, children: running || thread.activity.activeBackgroundAgentCount > 0 }, cutoff);
+  return {
+    ...readTurns(events, { root: running, children: running || thread.activity.activeBackgroundAgentCount > 0 }, cutoff),
+    codexSessions: [...codexSessions],
+  };
 }
 
 export function createHistoryReader(api: Threads, signal: AbortSignal, ignored: ReadonlySet<string> = noMarkers) {
-  const cache = new Map<string, { updated: number; status: string; usage: ThreadUsage }>();
+  const cache = new Map<string, { updated: number; status: string; usage: ThreadHistory }>();
   return {
     invalidate(threadId: string) { cache.delete(threadId); },
     async read(cutoff: number) {
@@ -111,7 +120,7 @@ export function createHistoryReader(api: Threads, signal: AbortSignal, ignored: 
       for (const id of cache.keys()) if (!threads.has(id)) cache.delete(id);
 
       const queue = threads.values();
-      const histories: ThreadUsage[] = [];
+      const histories: ThreadHistory[] = [];
       let missingThreads = 0;
       async function worker() {
         for (const thread of queue) {
