@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { definePluginApp, useRpc } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./server";
-import { DAY, HOUR, MOSCOW_OFFSET, moscowMidnight, type DayUsage, type HourUsage, type UsageReport } from "./usage";
+import { DAY, DAYS, HOUR, MOSCOW_OFFSET, moscowMidnight, type DayUsage, type HourUsage, type UsageReport } from "./usage";
 import "./timeline.css";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
+const TITLE = `Активность за ${DAYS} дней`;
 const ZONE = "Europe/Moscow";
 const date = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short", timeZone: ZONE });
 const fullDate = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: ZONE });
@@ -136,7 +137,7 @@ function Bands({ day }: { day: DayUsage }) {
   return <div className="du-bands" aria-hidden="true">{bands}</div>;
 }
 
-interface Selection { start: number; hour: number; x: number; top: number; bottom: number; pinned: boolean }
+interface Selection { button: HTMLElement; start: number; hour: number; x: number; top: number; bottom: number; pinned: boolean }
 
 function describe(start: number, hour: number, usage: HourUsage) {
   return `${fullDate.format(start)}, ${hourLabel(hour)}:00–${hourLabel(hour + 1)}:00 МСК. Время работы ${duration(usage.activeMs)}. Пик ${usage.peak}. Ваши сообщения ${usage.messages}.`;
@@ -166,25 +167,31 @@ function Calendar({ report }: { report: UsageReport }) {
 
   useEffect(() => {
     const dismiss = () => setChosen(null);
+    // Focusing an offscreen hour scrolls it into view before the scroll event arrives.
+    const onScroll = () => setChosen(prev => {
+      if (!prev) return null;
+      const rect = prev.button.getBoundingClientRect();
+      return rect.top === prev.top && (rect.left + rect.right) / 2 === prev.x ? prev : null;
+    });
     const outside = (e: PointerEvent) => {
       if (!(e.target instanceof Element) || !calendar.current?.contains(e.target) || !e.target.closest(".du-hour")) dismiss();
     };
     const escape = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") dismiss(); };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
-    document.addEventListener("scroll", dismiss, true);
+    document.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", dismiss);
     return () => {
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
-      document.removeEventListener("scroll", dismiss, true);
+      document.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", dismiss);
     };
   }, []);
 
   function select(button: HTMLElement, start: number, hour: number, pin: boolean) {
     const rect = button.getBoundingClientRect();
-    const next = { start, hour, x: (rect.left + rect.right) / 2, top: rect.top, bottom: rect.bottom, pinned: pin };
+    const next = { button, start, hour, x: (rect.left + rect.right) / 2, top: rect.top, bottom: rect.bottom, pinned: pin };
     setChosen(prev => {
       if (!pin && prev?.pinned) return prev;
       if (pin && prev?.pinned && prev.start === start && prev.hour === hour) return null;
@@ -197,6 +204,8 @@ function Calendar({ report }: { report: UsageReport }) {
       case "ArrowRight": hour++; break;
       case "ArrowUp": day--; break;
       case "ArrowDown": day++; break;
+      case "PageUp": day -= 7; break;
+      case "PageDown": day += 7; break;
       case "Home": hour = 0; break;
       case "End": hour = 23; break;
       default: return;
@@ -221,7 +230,7 @@ function Calendar({ report }: { report: UsageReport }) {
       </div>
     </div>
     <div className="du-scroll">
-      <div className="du-chart" role="grid" aria-label="Активность за 14 дней, московское время">
+      <div className="du-chart" role="grid" aria-label={`${TITLE}, московское время`}>
         <div className="du-row du-axis" role="row">
           <div className="du-day" role="columnheader">День</div>
           <div className="du-scale" role="presentation">
@@ -269,7 +278,7 @@ function DailyUsage() {
   return <main className="du-page" lang="ru" data-bb-plugin="daily-usage" data-bb-plugin-root="">
     <div className="du-content">
       <header className="du-heading">
-        <div><h1>Активность за 14 дней</h1>
+        <div><h1>{TITLE}</h1>
           {report && <p>{range.formatRange(report.days[report.days.length - 1].start, report.days[0].start)}</p>}
         </div>
         <div className="du-zone" title="Московское время, UTC+3">МСК <span>UTC+3</span></div>

@@ -137,7 +137,7 @@ def daily_shares(rows, owned):
     return by_day
 
 
-def collect(native, cache, home, account, owned, first, now):
+def collect(native, cache, home, account, owned, first, now, days):
     since = first - MAX_GAP
     candidates = []
     for row in native.execute("""
@@ -152,7 +152,8 @@ def collect(native, cache, home, account, owned, first, now):
     users = {row[4] for row in candidates}
     if len(users) != 1:
         return {}
-    principal = hashlib.sha256((account + "\0" + users.pop()).encode()).hexdigest()
+    # A cursor from a shorter window skips samples that were previously pruned.
+    principal = hashlib.sha256(f"{account}\0{users.pop()}\0{days}".encode()).hexdigest()
     parents = dict(native.execute("SELECT child_thread_id, parent_thread_id FROM thread_spawn_edges"))
     roots = [(home / name).resolve() for name in ("sessions", "archived_sessions")]
 
@@ -203,7 +204,7 @@ def main():
     with closing(sqlite3.connect(state_uri, uri=True, timeout=3)) as native:
         native.execute("PRAGMA query_only=ON")
         with closing(sqlite3.connect(cache_path, timeout=4)) as cache, cache:
-            by_day = collect(native, cache, home, inputs["account"], set(inputs["sessions"]), first, now)
+            by_day = collect(native, cache, home, inputs["account"], set(inputs["sessions"]), first, now, inputs["days"])
     print(json.dumps([(day * 1000, percent) for day, percent in by_day.items() if day >= first],
                      separators=(",", ":"), allow_nan=False))
 

@@ -8,7 +8,7 @@
   },
   "bb": {
     "name": "Daily Usage",
-    "description": "See agent activity, your messages, and daily shares of the weekly quota across 14 days.",
+    "description": "Scroll through four weeks of agent activity, messages, and daily shares of the weekly quota.",
     "branding": {
       "icon": "ChartColumn"
     },
@@ -28,7 +28,7 @@
     "typescript": "^5.7.0"
   },
   "private": true,
-  "description": "See agent activity, your messages, and daily shares of the weekly quota across 14 days.",
+  "description": "Scroll through four weeks of agent activity, messages, and daily shares of the weekly quota.",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",

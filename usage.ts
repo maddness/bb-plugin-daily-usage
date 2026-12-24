@@ -1,6 +1,6 @@
 export const HOUR = 60 * 60 * 1000;
 export const DAY = 24 * HOUR;
-export const DAYS = 14;
+export const DAYS = 28;
 export const MOSCOW_OFFSET = 3 * HOUR;
 
 export function moscowMidnight(time: number): number {
