@@ -28,7 +28,7 @@ export function createWeeklyUsageReader(bb: BbPluginApi, lifetime: AbortSignal) 
         if (!own) throw new Error("Daily Usage source is unavailable");
         script = join(own.rootDir, "weekly_usage.py");
       }
-      // The helper receives only the account hash and native session IDs.
+      // Only the account hash and native session IDs identify the sessions.
       const account = createHash("sha256").update(codex.accountKey).digest("hex");
       const home = process.env.CODEX_HOME || join(homedir(), ".codex");
       const child = run("python3", ["-I", script, home, bb.storage.database().name, String(first)], {
@@ -37,7 +37,7 @@ export function createWeeklyUsageReader(bb: BbPluginApi, lifetime: AbortSignal) 
         maxBuffer: 8_192,
       });
       child.child.stdin?.on("error", () => {});
-      child.child.stdin?.end(JSON.stringify({ account, sessions: [...sessions] }));
+      child.child.stdin?.end(JSON.stringify({ account, sessions: [...sessions], days: DAYS }));
       const { stdout } = await child;
       warned = false;
       return new Map(shares.parse(JSON.parse(stdout)));

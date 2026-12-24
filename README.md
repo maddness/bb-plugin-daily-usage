@@ -1,8 +1,10 @@
 # Daily Usage
 
-Daily Usage adds an hourly activity calendar to the BB sidebar. Today comes first, followed by the previous 13 days. The calendar uses Moscow time (UTC+3) and its interface is in Russian.
+Daily Usage adds an hourly activity calendar to the BB sidebar. It covers the last four weeks, including today, in Moscow time (UTC+3). The interface is in Russian.
 
 ## Reading the chart
+
+Scroll down from today to see earlier dates. The hour scale stays at the top and the dates stay on the left. With an hour focused, use the arrow keys to move between cells or Page Down and Page Up to move a week at a time. The summary covers all 28 days.
 
 Blue bands show simultaneous agent runs. The fourth band darkens as more agents join. Dots show your messages. Select an hour for its active duration, peak concurrency and message count. Daily Usage reads the available history of regular, archived and hidden BB threads, including nested turns when the provider records their boundaries. Pauses for provider input are excluded. The summary counts overlapping work once.
 
@@ -26,6 +28,7 @@ Open Daily Usage from the sidebar. If an integration sends jobs as a user, enter
 npm ci --include=dev
 npm run typecheck
 npm test
+python3 -B -m unittest discover -s tests
 bb plugin build
 ```
 

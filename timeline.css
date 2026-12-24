@@ -33,7 +33,10 @@
   --du-weekend: color-mix(in srgb, #efd787 19%, var(--canvas));
 }
 .du-page *, .du-page *::before, .du-page *::after { box-sizing: border-box; }
-.du-content { margin: 0 auto; max-width: 1430px; padding: clamp(18px, 3cqw, 42px) clamp(14px, 3.5cqw, 48px) 20px; }
+.du-content {
+  display: flex; flex-direction: column; height: 100%;
+  margin: 0 auto; max-width: 1430px; padding: clamp(18px, 3cqw, 42px) clamp(14px, 3.5cqw, 48px) 20px;
+}
 .du-heading, .du-chart-head, .du-chart-foot, .du-legend, .du-legend span, .du-zone { display: flex; align-items: center; }
 .du-heading { justify-content: space-between; gap: 12px; }
 .du-heading h1 { margin: 0; font-size: clamp(22px, 3.1cqw, 34px); font-weight: 640; letter-spacing: -.038em; line-height: 1.14; }
@@ -46,15 +49,23 @@
 .du-summary dt { color: var(--du-muted); font-size: 12px; line-height: 1.3; }
 .du-summary dd { margin: 5px 0 0; color: var(--du-text); font-size: clamp(20px, 2.5cqw, 30px); letter-spacing: -.04em; font-weight: 610; line-height: 1.15; white-space: nowrap; }
 .du-summary small { color: var(--du-muted); font-size: .56em; font-weight: 460; letter-spacing: -.01em; }
-.du-calendar { border: 1px solid var(--du-line); border-radius: 12px; background: var(--du-surface); }
+.du-calendar {
+  display: flex; flex-direction: column; min-height: 240px;
+  border: 1px solid var(--du-line); border-radius: 12px; background: var(--du-surface);
+}
 .du-chart-head { justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; padding: 13px 15px; }
 .du-chart-head h2 { font-size: 15px; line-height: 1.3; letter-spacing: -.02em; margin: 0; font-weight: 620; }
 .du-legend { gap: 16px; }
 .du-legend span { gap: 6px; color: var(--du-muted); font-size: 11px; white-space: nowrap; }
 .du-key-work { width: 15px; height: 4px; background: var(--du-blue); border-radius: 2px; }
 .du-dot, .du-marks i { width: 3.5px; height: 3.5px; display: inline-block; flex: none; background: var(--du-text); border-radius: 50%; }
-.du-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-.du-chart { min-width: 722px; border-top: 1px solid var(--du-line); }
+.du-scroll {
+  --du-axis-height: 26px;
+  overflow: auto; overscroll-behavior-x: contain; scrollbar-width: thin;
+  scroll-padding: var(--du-axis-height) 0 0 var(--du-label);
+  border-top: 1px solid var(--du-line);
+}
+.du-chart { min-width: 722px; }
 .du-row { display: grid; grid-template-columns: var(--du-label) minmax(0, 1fr); padding-right: 14px; }
 .du-day {
   position: sticky; left: 0; z-index: 3; align-self: stretch; display: flex; flex-direction: column;
@@ -62,7 +73,11 @@
 }
 .du-day-date, .du-day-totals { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 .du-day-totals { justify-content: space-between; }
-.du-axis { color: var(--du-muted); height: 26px; background: color-mix(in srgb, var(--ink) 2%, var(--canvas)); }
+.du-axis {
+  position: sticky; top: 0; z-index: 4; height: var(--du-axis-height);
+  color: var(--du-muted); background: color-mix(in srgb, var(--ink) 2%, var(--canvas));
+  box-shadow: 0 1px var(--du-line);
+}
 .du-axis .du-day { background: inherit; font-size: 10px; }
 .du-scale { position: relative; font: 9px var(--du-mono); align-self: center; height: 12px; }
 .du-scale span { position: absolute; transform: translateX(-50%); top: 0; opacity: .8; }
@@ -121,7 +136,7 @@
   .du-chart-head { padding: 10px 12px; }
   .du-legend { flex-wrap: wrap; gap: 5px 9px; }
   .du-legend span { font-size: 10px; }
-  .du-chart { --du-label: 132px; }
+  .du-scroll { --du-label: 132px; }
   .du-day { padding-left: 9px; }
   .du-chart-foot { padding-left: 10px; }
 }
@@ -138,7 +153,7 @@
     .du-summary dt { font-size: 11px; }
     .du-summary dd { margin: 0; font-size: 18px; }
     .du-chart-head { padding-top: 7px; padding-bottom: 7px; }
-    .du-axis { height: 22px; }
+    .du-scroll { --du-axis-height: 22px; }
     .du-page .du-data { height: clamp(24px, 4.25vh, 30px); }
     .du-data .du-day strong { font-size: 11px; line-height: 12px; }
     .du-data .du-day small { font-size: 9px; line-height: 10px; }

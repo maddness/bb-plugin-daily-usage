@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildReport, DAY, DAYS, HOUR, moscowMidnight, readTurns, type ActivityEvent } from "../usage.ts";
+import { buildReport, DAY, HOUR, moscowMidnight, readTurns, type ActivityEvent } from "../usage.ts";
 import { activityEvent, createHistoryReader } from "../history.ts";
 
 const midnight = Date.parse("2026-12-01T00:00:00+03:00");
@@ -8,21 +8,23 @@ const minute = HOUR / 60;
 const live = { root: true, children: true };
 const idle = { root: false, children: false };
 
-test("14 Moscow days roll at midnight; starts before the window, midnight, future and empty hours", () => {
-  const cutoff = midnight - 13 * DAY;
+test("four weeks roll at Moscow midnight; starts before the window, midnight, future and empty hours", () => {
+  const cutoff = midnight - 27 * DAY;
   const now = midnight + 30 * minute;
   const before = buildReport([], midnight - 1);
   assert.equal(before.days[0].start, midnight - DAY);
+  assert.equal(before.days.at(-1)?.start, cutoff - DAY);
   assert.equal(moscowMidnight(midnight), midnight);
   const r = buildReport([{
     intervals: [{ start: cutoff - minute, end: cutoff + minute }, { start: midnight - minute, end: null }],
     messages: [cutoff - 1, cutoff, midnight - 1, midnight, now, now + 1].map(at => ({ at, count: 1 })),
-  }], now, 0, new Map([[midnight, 0], [midnight - DAY, 12.5]]));
-  assert.equal(r.days.length, DAYS);
+  }], now, 0, new Map([[midnight, 0], [midnight - DAY, 12.5], [cutoff, 4]]));
+  assert.equal(r.days.length, 28);
   assert.ok(r.days.every((d,i) => d.start === midnight - i * DAY && d.hours.length === 24));
   assert.deepEqual(r.days[0].hours[0], { activeMs: 30 * minute, peak: 1, messages: 2 });
   assert.deepEqual(r.days[1].hours[23], { activeMs: minute, peak: 1, messages: 1 });
-  assert.deepEqual(r.days[13].hours[0], { activeMs: minute, peak: 1, messages: 1 });
+  assert.deepEqual(r.days[27].hours[0], { activeMs: minute, peak: 1, messages: 1 });
+  assert.equal(r.days[27].weeklyUsagePercent, 4);
   assert.equal(r.days[0].spans[0].to, now - midnight);
   assert.equal(r.days[0].agentMs, 30 * minute);
   assert.equal(r.days[1].agentMs, minute);
